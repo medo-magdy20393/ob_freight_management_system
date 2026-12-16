@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="freight_order_tree_view" model="ir.ui.view">
+            <field name="name">Freight Order</field>
+            <field name="model">freight.order</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="type"/>
+                    <field name="transport_type"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="freight_order_form_view" model="ir.ui.view">
+        <field name="name">Freight Order</field>
+        <field name="model">freight.order</field>
+        <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="create_custom_clearance" string="Custom Clearance" type="object" class="oe_highlight"
+                                data-hotkey="w" invisible="clearance == True"/>
+                        <button name="action_submit" string="Submit" type="object" class="oe_highlight"
+                                data-hotkey="w" invisible="state != 'draft'"/>
+                        <button name="action_confirm" string="Confirm" type="object" class="oe_highlight"
+                                data-hotkey="w" invisible="state != 'submit'"/>
+                        <button name="create_invoice" string="Invoice" type="object" class="oe_highlight" invisible="state != 'confirm'"
+                                data-hotkey="w"/>
+                        <button name="create_agent_bill" string="Agent Bill (Prepaid)" type="object" class="btn-secondary" invisible="state != 'confirm'"
+                                data-hotkey="a" title="Generate Bill for Prepaid items"/>
+                        <button name="create_shipping_line_invoice" string="Shipping Line Invoice (Collect)" type="object" class="btn-secondary" invisible="state != 'confirm'"
+                                data-hotkey="s" title="Generate Invoice for Collect items"/>
+                        <button name="track_order" string="Tracking" type="object" class="oe_highlight" invisible="state not in ('confirm', 'invoice')"
+                                data-hotkey="w"/>
+                        <button name="action_done" string="Done" type="object" class="oe_highlight" invisible="state not in ('confirm', 'invoice')"
+                                data-hotkey="w"/>
+                        <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'submit', 'confirm', 'invoice')"
+                                data-hotkey="w"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,submit,confirm" readonly="1"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" type="object" name="get_custom_clearance"
+                                icon="fa-id-card-o">
+                                <field string="Clearance" name="clearance_count" widget="statinfo"/>
+                            </button>
+                            <button class="oe_stat_button" type="object" name="get_invoice"
+                                icon="fa-pencil-square-o">
+                                <field string="Invoice" name="invoice_count" widget="statinfo"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1 class="mt0" >
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="shipper_id" options="{'no_open': True}" groups="ob_freight_management_system.group_freight_sales,ob_freight_management_system.group_freight_operations"/>
+                                <field name="shipper_id" groups="ob_freight_management_system.group_freight_admin"/>
+                                <field name="consignee_id"/>
+                                <field name="order_date"/>
+                                <field name="acid"/>
+								<field name="bl_type" widget="selection"/>
+                            </group>
+                            <group>
+                                <field name="clearance" invisible="True"/>
+                                <field name="type"/>
+                                <field name="transport_type"/>
+                                <field name="land_type" invisible="transport_type != 'land'"/>
+                                <field name="water_type" invisible="transport_type != 'water'"/>
+                                <field name="sales_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="loading_port_id"/>
+                                <field name="discharging_port_id"/>
+                                <field name="notify_party"/>
+                            </group>
+                            <group>
+                                <field name="agent_id" context="{'default_supplier_rank': 1}" options="{'no_create_edit': False}"/>
+                                <field name="shipping_line_id"/>
+                                <field name="place_of_receipt"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Documentation">
+                                <field name="ro_number"/>
+                                <field name="booking"/>
+                                <field name="mbl"/>
+                                <field name="hbl"/>
+                                <field name="number_of_mbl"/>
+                                <field name="mbl_type"/>
+                            </group>
+                            <group string="MBL &amp; Release">
+							<field name="mbl_confirm" widget="selection"/>
+                                <field name="confirmation_date" invisible="not mbl_confirm"/>
+                                <field name="agent_release_hbl"/>
+                                <field name="agent_release_date" invisible="not agent_release_hbl"/>
+                                <field name="check_ft"/>
+                                <field name="ft_date" invisible="not check_ft"/>
+                                <field name="free_time_days"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Important Dates">
+                                <field name="date_of_receipt"/>
+                                <field name="eta"/>
+                                <field name="ata"/>
+                                <field name="expected_date"/>
+                            </group>
+                            <group string="Port Dates">
+                                <field name="pickup_from_port"/>
+                                <field name="return_to_port"/>
+                                <field name="mbl_arrivaldd" widget="selection"/>
+								<field name="mbl_arrivald"/>
+
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="comments" colspan="2"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Order">
+                                <field name="order_ids">
+                                    <list string="Order Lines" editable="bottom">
+                                        <field name="container_id"/>
+                                        <field name="container_teu" readonly="1"/>
+                                        <field name="product_id"/>
+                                        <field name="billing_type"/>
+                                        <field name="pricing_id"/>
+                                        <field name="volume" invisible="billing_type != 'volume'" attrs="{'readonly': [('weight', '>', 0)]}"/>
+                                        <field name="weight" invisible="billing_type != 'weight'" attrs="{'readonly': [('volume', '>', 0)]}"/>
+                                        <field name="price"/>
+                                        <field name="total_price"/>
+                                        <field name="mbl_freight_term"/>
+                                        <field name="how_to_pay"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right" colspan="2">
+                                    <div class="oe_inline o_td_label">
+                                        <label for="total_volume"/>
+                                    </div>
+                                    <field name="total_volume" nolabel="1" readonly="total_weight > 0"/>
+                                    <div class="oe_inline o_td_label">
+                                        <label for="total_weight"/>
+                                    </div>
+                                    <field name="total_weight" nolabel="1" readonly="total_volume > 0"/>
+                                    <div class="oe_inline o_td_label">
+                                        <label for="total_order_price"/>
+                                    </div>
+                                    <field name="total_order_price" nolabel="1"/>
+                                </group>
+                            </page>
+                            <page string="Routes">
+                                <field name="route_ids">
+                                    <list string="Routes" editable="bottom">
+                                        <field name="operation_id"/>
+                                        <field name="source_loc"/>
+                                        <field name="destination_loc"/>
+                                        <field name="transport_type"/>
+                                        <field name="sale"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right" colspan="2">
+                                    <div class="oe_inline o_td_label">
+                                        <label for="total_route_sale"/>
+                                    </div>
+                                    <field name="total_route_sale" nolabel="1"/>
+                                </group>
+                            </page>
+                            <page string="Services">
+                                <field name="service_ids">
+                                    <list string="Services" editable="bottom">
+                                        <field name="partner_id"/>
+                                        <field name="service_id"/>
+                                        <field name="qty"/>
+                                        <field name="sale"/>
+                                        <field name="total_sale"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right" colspan="2">
+                                    <div class="oe_inline o_td_label">
+                                        <label for="total_service_sale"/>
+                                    </div>
+                                    <field name="total_service_sale" nolabel="1"/>
+                                </group>
+                            </page>
+                            <page string="Track">
+                                <field name="track_ids">
+                                    <list string="Services" editable="bottom" create="0">
+                                        <field name="source_loc"/>
+                                        <field name="destination_loc"/>
+                                        <field name="transport_type"/>
+                                        <field name="date"/>
+                                        <field name="type"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+        </field>
+    </record>
+
+        <record id="action_freight_order" model="ir.actions.act_window">
+            <field name="name">Freight Order</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">freight.order</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+              <p class="o_view_nocontent_smiling_face">
+                Define a new freight order
+              </p>
+            </field>
+
+        </record>
+
+        <menuitem id="menu_freight_order" name="Shipping" parent="menu_freight_root" sequence="2" action="action_freight_order"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Record Rules for Freight Order -->
+        <record id="freight_order_rule_sales" model="ir.rule">
+            <field name="name">Freight Order: Sales Own Orders Only</field>
+            <field name="model_id" ref="model_freight_order"/>
+            <field name="domain_force">[('sales_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_sales'))]"/>
+        </record>
+
+        <record id="freight_order_rule_operations" model="ir.rule">
+            <field name="name">Freight Order: Operations All Access</field>
+            <field name="model_id" ref="model_freight_order"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_operations'))]"/>
+        </record>
+
+        <record id="freight_order_rule_admin" model="ir.rule">
+            <field name="name">Freight Order: Admin All Access</field>
+            <field name="model_id" ref="model_freight_order"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_admin'))]"/>
+        </record>
+
+        <!-- Record Rules for Custom Clearance -->
+        <record id="custom_clearance_rule_sales" model="ir.rule">
+            <field name="name">Custom Clearance: Sales Own Orders</field>
+            <field name="model_id" ref="model_custom_clearance"/>
+            <field name="domain_force">[('freight_id.sales_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_sales'))]"/>
+        </record>
+
+        <record id="custom_clearance_rule_operations" model="ir.rule">
+            <field name="name">Custom Clearance: Operations All Access</field>
+            <field name="model_id" ref="model_custom_clearance"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_operations'))]"/>
+        </record>
+
+        <record id="custom_clearance_rule_admin" model="ir.rule">
+            <field name="name">Custom Clearance: Admin All Access</field>
+            <field name="model_id" ref="model_custom_clearance"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_freight_admin'))]"/>
+        </record>
+    </data>
+</odoo>
